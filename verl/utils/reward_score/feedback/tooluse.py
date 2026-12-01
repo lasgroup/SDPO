@@ -11,16 +11,18 @@ def extract_actions(text: str) -> list[str]:
 
 def extract_action_inputs(text: str) -> dict:
     """Extract and merge all JSON blocks following 'Action Input:'."""
-    json_blocks = re.findall(r'Action Input:\s*({.*?})', text, re.DOTALL)
-    
+    decoder = json.JSONDecoder()
     combined_dict = {}
-    for block in json_blocks:
+    # raw_decode parses one full JSON object, including nested ones such as
+    # {"headers": {...}}, which a non-greedy {.*?} regex cuts at the first "}".
+    for match in re.finditer(r'Action Input:\s*(?={)', text):
         try:
-            parsed = json.loads(block)
+            parsed, _ = decoder.raw_decode(text, match.end())
+        except (json.JSONDecodeError, RecursionError):
+            continue
+        if isinstance(parsed, dict):
             combined_dict.update(parsed)
-        except json.JSONDecodeError:
-            pass
-    
+
     return combined_dict
 
 
