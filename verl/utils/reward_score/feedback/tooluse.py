@@ -11,17 +11,17 @@ def extract_actions(text: str) -> list[str]:
 
 def extract_action_inputs(text: str) -> dict:
     """Extract and merge all JSON blocks following 'Action Input:'."""
-    json_blocks = re.findall(r'Action Input:\s*({.*?})', text, re.DOTALL)
-    
-    combined_dict = {}
-    for block in json_blocks:
-        try:
-            parsed = json.loads(block)
-            combined_dict.update(parsed)
-        except json.JSONDecodeError:
-            pass
-    
-    return combined_dict
+    decoder = json.JSONDecoder()
+    result = {}
+    pos = 0
+    while pos < len(text):
+        match = decoder.raw_decode(text[pos:])
+        if match[0] is not None:
+            result.update(match[0])
+            pos += match[1]
+        else:
+            break
+    return result
 
 
 def merge_action_inputs(action_inputs_list: list[dict]) -> dict:
