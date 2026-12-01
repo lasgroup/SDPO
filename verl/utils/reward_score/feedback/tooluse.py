@@ -18,7 +18,7 @@ def extract_action_inputs(text: str) -> dict:
     for match in re.finditer(r'Action Input:\s*(?={)', text):
         try:
             parsed, _ = decoder.raw_decode(text, match.end())
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, RecursionError):
             continue
         if isinstance(parsed, dict):
             combined_dict.update(parsed)

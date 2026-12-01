@@ -21,3 +21,8 @@ def test_flat_and_multiple_action_inputs_are_merged():
         'Action: c\nAction Input: {"y": {"z": [1, 2]}} trailing text'
     )
     assert tooluse.extract_action_inputs(solution) == {"x": 1, "y": {"z": [1, 2]}}
+
+
+def test_deeply_nested_truncated_input_does_not_raise():
+    truncated = "Action: a\nAction Input: {" + '"a": {' * 3000
+    assert tooluse.extract_action_inputs(truncated) == {}
